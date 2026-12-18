@@ -12,6 +12,8 @@ data class Deadline(
     val dueDate: Date? = null,
     val priority: String = "medium",
     val done: Boolean = false,
+    val status: String = "pending",
+    val rejectReason: String = "",
     val createdAt: Date? = null,
     val updatedAt: Date? = null
 )

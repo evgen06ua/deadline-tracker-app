@@ -159,6 +159,10 @@ private fun DeadlineRow(
                 Text("Course: ${d.courseName}", color = textColor)
                 Text("Due: ${formatDate(d.dueDate)}", color = textColor)
                 Text("Priority: ${d.priority}", color = textColor)
+                Text("Status: ${d.status.replaceFirstChar { it.uppercase() }}", color = textColor)
+                if (d.status == "rejected" && d.rejectReason.isNotEmpty()) {
+                    Text("Reason: ${d.rejectReason}", color = MaterialTheme.colorScheme.error)
+                }
             }
             Column(horizontalAlignment = Alignment.End) {
                 TextButton(onClick = onToggle) { Text(if (d.done) "Undo" else "Done") }

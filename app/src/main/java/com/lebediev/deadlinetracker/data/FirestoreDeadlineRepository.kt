@@ -56,6 +56,7 @@ class FirestoreDeadlineRepository : DeadlineRepository {
             "dueDate" to Timestamp(Date(input.dueDateMillis)),
             "priority" to input.priority,
             "done" to input.done,
+            "status" to "pending",
             "createdAt" to FieldValue.serverTimestamp(),
             "updatedAt" to FieldValue.serverTimestamp()
         )
@@ -70,6 +71,8 @@ class FirestoreDeadlineRepository : DeadlineRepository {
             "dueDate" to Timestamp(Date(input.dueDateMillis)),
             "priority" to input.priority,
             "done" to input.done,
+            "status" to "pending",
+            "rejectReason" to FieldValue.delete(),
             "updatedAt" to FieldValue.serverTimestamp()
         )
         db.collection("deadlines").document(id).update(changes).await()

@@ -11,8 +11,8 @@ service cloud.firestore {
     }
 
     function validDeadline(data) {
-      return data.keys().hasAll(['ownerId', 'courseId', 'courseName', 'title', 'dueDate', 'priority', 'done', 'createdAt', 'updatedAt'])
-        && data.keys().hasOnly(['ownerId', 'courseId', 'courseName', 'title', 'dueDate', 'priority', 'done', 'createdAt', 'updatedAt'])
+      return data.keys().hasAll(['ownerId', 'courseId', 'courseName', 'title', 'dueDate', 'priority', 'done', 'createdAt', 'updatedAt', 'status'])
+        && data.keys().hasOnly(['ownerId', 'courseId', 'courseName', 'title', 'dueDate', 'priority', 'done', 'createdAt', 'updatedAt', 'status', 'rejectReason'])
         && data.ownerId is string
         && data.courseId is string && data.courseId.size() > 0
         && data.courseName is string
@@ -22,6 +22,8 @@ service cloud.firestore {
         && data.done is bool
         && data.createdAt is timestamp
         && data.updatedAt is timestamp
+        && data.status in ['pending', 'confirmed', 'rejected']
+        && (!('rejectReason' in data) || data.rejectReason is string)
         && (data.done == true || data.dueDate > request.time);
     }
 
@@ -30,6 +32,7 @@ service cloud.firestore {
 
       allow create: if isOwner(request.resource.data)
         && validDeadline(request.resource.data)
+        && request.resource.data.status == 'pending'
         && request.resource.data.createdAt == request.time
         && request.resource.data.updatedAt == request.time;
 
@@ -37,7 +40,11 @@ service cloud.firestore {
         && request.resource.data.ownerId == resource.data.ownerId
         && request.resource.data.createdAt == resource.data.createdAt
         && request.resource.data.updatedAt == request.time
-        && validDeadline(request.resource.data);
+        && validDeadline(request.resource.data)
+        && (request.resource.data.status == 'pending'
+            || (request.resource.data.status == resource.data.status
+                && !request.resource.data.diff(resource.data).affectedKeys()
+                     .hasAny(['title', 'courseId', 'dueDate', 'rejectReason'])));
     }
 
     match /courses/{id} {
