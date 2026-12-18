@@ -80,3 +80,10 @@ Emulator UI: http://localhost:4000. The cloud project runs on the free plan, so 
 
 ## Server logic
 A Cloud Function (functions/src/index.ts) checks every pending deadline. It rejects a duplicate title from the same user within 24 hours and more than 5 deadlines per day. Otherwise it confirms it. The app can only create pending records. Firestore rules (firestore.rules) stop the client from setting confirmed or rejected.
+## Access rules
+The rules are in firestore.rules. Only the owner can read, change or delete a deadline. A new deadline must be pending, and the app can never set confirmed or rejected. The owner id and the created time cannot be changed. Courses can be read by signed in users and cannot be written from the app.
+
+## Known limitations
+- Due dates are typed as yyyy-mm-dd, there is no date picker.
+- The Cloud Function runs only in the Firebase emulator, because the free plan has no Cloud Functions.
+- The save screen can wait a few seconds when the server is slow.
