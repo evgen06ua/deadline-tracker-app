@@ -33,7 +33,8 @@ data class EditUiState(
 
 class DeadlineEditViewModel(
     private val id: String?,
-    private val repo: DeadlineRepository = FirestoreDeadlineRepository()
+    private val repo: DeadlineRepository = FirestoreDeadlineRepository(),
+    private val now: () -> Long = { System.currentTimeMillis() }
 ) : ViewModel() {
 
     private val _state = MutableStateFlow(EditUiState())
@@ -92,7 +93,7 @@ class DeadlineEditViewModel(
             dueDateText = s.dueDateText,
             priority = s.priority,
             done = s.done,
-            nowMillis = System.currentTimeMillis()
+            nowMillis = now()
         )
         if (errors.hasErrors()) {
             _state.update { it.copy(errors = errors, message = null) }
