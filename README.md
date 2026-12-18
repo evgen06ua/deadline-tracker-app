@@ -63,3 +63,20 @@ D[Cloud Functions<br/>Lab 3] --> C
 1. Clone the repository and open it in Android Studio.
 2. Wait for the Gradle sync.
 3. Run the app on an emulator or phone. `google-services.json` is already in `app/`.
+## How to run
+
+Needs Node.js LTS, JDK 21 and firebase-tools (`npm install -g firebase-tools`).
+
+1. `npm --prefix functions install`
+2. `npm --prefix functions run build`
+3. Terminal 1: `firebase emulators:start`
+4. Terminal 2: `node functions/seed.js` (creates the courses and the test users user1@test.com and user2@test.com, password test1234)
+5. Open the project in Android Studio and run the debug build on an emulator. Debug builds use the emulators, release builds use the cloud project.
+
+Emulator UI: http://localhost:4000. The cloud project runs on the free plan, so the Cloud Function runs only in the emulator.
+
+## How to run the tests
+`./gradlew testDebugUnitTest` (on Windows `.\gradlew testDebugUnitTest`)
+
+## Server logic
+A Cloud Function (functions/src/index.ts) checks every pending deadline. It rejects a duplicate title from the same user within 24 hours and more than 5 deadlines per day. Otherwise it confirms it. The app can only create pending records. Firestore rules (firestore.rules) stop the client from setting confirmed or rejected.
